@@ -38,20 +38,20 @@ jobs:
           python -m pip install --no-cache-dir beautifulsoup4==4.14.3
           node --check docs/script.js
           python -B -m unittest discover -b -s tests
-      - name: 从会议官网更新初稿日期并检查外链
+      - name: 核对会议届次、初稿日期、期刊资源与投稿链接
         if: github.event_name != 'push'
-        run: python -B scripts/refresh.py
+        run: python -B -m scripts.refresh
       - name: 仅提交有变化的页面
         if: github.event_name != 'push'
         run: |
           git add -- docs/index.html
           if git diff --cached --quiet; then
-            echo "日期和截止状态没有变化"
+            echo "目录信息没有变化"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: refresh PubPaper conference deadlines"
+          git commit -m "chore: refresh PubPaper conference and journal resources"
           git push origin HEAD:main
       - uses: actions/upload-pages-artifact@v5.0.1
         with:

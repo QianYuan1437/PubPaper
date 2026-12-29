@@ -1,6 +1,6 @@
 # PubPaper
 
-[控制领域投稿导航](https://qianyuan1437.github.io/PubPaper/) 收录国内会议、国际会议和期刊。目录由人工维护，部分会议的初稿截止日每天自动同步。投稿前请核对当届通知、期刊指南及最新模板。
+[控制领域投稿导航](https://qianyuan1437.github.io/PubPaper/) 收录国内会议、国际会议和期刊。每天核对会议届次、初稿日程和期刊投稿资源。投稿前请核对当届通知、期刊指南及最新模板。
 
 ## 使用
 
@@ -14,12 +14,22 @@
 
 [PubPaper 每日更新与发布](https://github.com/QianYuan1437/PubPaper/actions/workflows/pubpaper.yml) 计划在北京时间每天 07:23 运行，也可从 Actions 的 Run workflow 选择 main 立即运行。检查报告在该次运行的 Summary 中。
 
-- 每天读取 CDC 单投、CCTA 全文、ACC 初稿和 ECC 论文的当届官网日程，忽略已删除的旧日期。官网显示的日期不做时区换算，超过日期一个完整自然日后才标为已截止。仍请核对官网的截止时刻、时区与延期公告。
-- 日期不唯一、届次不符或访问失败时保留该项原文。全部来源均不可用时任务失败，线上页面保持原样。外链按地址去重检查，遇到验证或访问限制仅在报告中提示。
-- 日期或状态发生变化才提交 `docs/index.html`。工作流直接部署 `docs/` 到 GitHub Pages。向 main 推送页面、脚本、测试或工作流改动时只运行测试和发布，无需依赖外站。
-- 换届时手动核实并更换卡片的第一个官网链接、相关资源、`data-year` 与原有提示，保留 `data-deadline`，在 `scripts/refresh.py` 核对栏目名与选择器，并更新 `tests/` 的样例。其他会议和期刊仍由人工维护。
+自动采集覆盖全部 10 场会议和 11 本期刊。报告逐项列出本次识别的字段，未能确认的资料不会被当作新信息发布。网页保留最近一次确认的同届内容。
 
-本地使用 Python 3.11 和 `beautifulsoup4==4.14.3`，运行 `python -B -m unittest discover -b -s tests` 测试，运行 `python -B scripts/refresh.py` 检查外链并写入日期。
+| 范围 | 核对来源与更新规则 |
+| --- | --- |
+| CCC、CAC、CCDC、CPCC | 查专委会目录或固定官网标题核实届次，读取初稿日程、投稿系统、指南与模板。CCC 只读取官网公开数据中的文字，不执行站外脚本。 |
+| CDC、CCTA、ACC、ECC | 通过 PaperPlaza、[AACC](https://a2c2.org/events/future-events) 和 [EUCA](https://euca-ecc.org/ecc/) 发现下届域名，再核对站点标题。初稿与联合投稿、终稿分开识别。建设中的新站只展示预览链接。 |
+| ASCC、IFAC | 读取 [亚洲控制学会公告](https://www.acacontrol.org/conference/ascc-news) 与 [IFAC 日历](https://ifac-control.org/conferences/)，依实际公布的届次更新。独立站尚未上线时展示主办方公告。 |
+| IEEE、Elsevier、Wiley 期刊 | 比对刊名、出版方作者指南、投稿系统标识或登录页刊名，独立核对出版方模板。 |
+| 控制理论与应用、控制工程 | 核对编辑部页面、期刊下载区或学校目录。需要验证时不自动登录。 |
+
+- 确认换届后清除旧届日期、模板和投稿链接。只有官方日程可以明确区分初稿和其他类别，且日期唯一，才会写入截止日。日期使用官网的原始日历日，按北京时间再留一个完整自然日后标记已截止。准确时刻、时区、延期及特刊征稿请查官方通知。
+- 不能自动读取的图文、验证码、临时故障及未识别版式会导致字段缺失或保留旧值。外链检查仅报告状态。所有来源均未提供有效字段时终止发布。
+- 仅当目录有变化时提交 `docs/index.html`。推送网页、脚本、测试或工作流时执行离线测试并发布。定时运行和手动运行还会采集数据。GitHub Pages 由 Actions 直接发布 `docs/`。
+- 修改收录范围时同步核对 `scripts/` 下的相应采集器和离线样例。会议卡片的时间说明使用 `data-deadline` 绑定条目标识，`data-year` 标明届次。第一个资源链接必须为官网或主办方公告。
+
+本地使用 Python 3.11 和 `beautifulsoup4==4.14.3`，运行 `python -B -m unittest discover -b -s tests` 测试，运行 `python -B -m scripts.refresh` 采集并写入目录。
 
 本地可在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory docs`，然后访问 [本地页面](http://127.0.0.1:8000/)。
 
@@ -33,4 +43,4 @@
 | `data-topics` | 空格分隔的方向标签，包含 `cbf`、`theory`、`application`、`process` 和 `ieee` 等 |
 | `data-search` | 其他搜索词、英文全称与别名 |
 
-增减条目时同步更新 `#summary` 的无脚本文本。外站换届后，请复查带年份的地址及模板格式，并更新涉及的卡片说明。部分出版社可能要求浏览器验证。CCDC 和 CPCC 的公开信息页面在本次检查中出现 HTTPS 证书错误，目录中仅会议介绍与指南使用其 HTTP 页面。两者的投稿系统均直接链接至 [中国科学院数学与系统科学研究院 CMS](https://cms.amss.ac.cn/)。请在确认官方 HTTPS 地址后再登录。
+增减条目时同步更新 `#summary` 的无脚本文本。自动更新后可在运行报告中复查缺失字段。CCDC、CPCC 和《控制工程》部分公开资料页暂用 HTTP，页面链接提示中会注明。请仅在已确认的官方 HTTPS 系统登录或提交稿件。
