@@ -216,6 +216,7 @@ footer span { margin-right:auto }
     border:1px solid var(--line);
     border-radius:13px;
     min-width:max(anchor-size(width),170px);
+    overscroll-behavior:contain;
     font-family:inherit;
   }
   option { min-height:42px; border-radius:8px; padding:8px 10px; gap:9px; cursor:pointer }
@@ -228,5 +229,19 @@ footer span { margin-right:auto }
   }
   @media (max-width:350px) {
     select { padding-inline:4px }
+  }
+}
+
+/* The Windows scrollbar track otherwise paints over the right corners.
+   Leave the native scroll container and keyboard navigation intact. */
+@media (forced-colors:none) {
+  select::picker(select)::-webkit-scrollbar { width:16px; background:transparent }
+  select::picker(select)::-webkit-scrollbar-track { margin-block:10px; background:transparent }
+  select::picker(select)::-webkit-scrollbar-thumb {
+    border:4px solid transparent; border-radius:12px;
+    background:var(--muted); background-clip:padding-box;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    select::picker(select) { scrollbar-color:var(--muted) transparent }
   }
 }
