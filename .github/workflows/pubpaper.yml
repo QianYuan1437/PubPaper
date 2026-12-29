@@ -1,0 +1,73 @@
+name: PubPaper 每日更新与发布
+
+on:
+  schedule:
+    # 07:23 Asia/Shanghai
+    - cron: '23 23 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - '.github/workflows/pubpaper.yml'
+
+permissions: {}
+
+concurrency:
+  group: pubpaper-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: 检查目录与日期解析
+        run: |
+          python -m pip install --no-cache-dir beautifulsoup4==4.14.3
+          node --check docs/script.js
+          python -B -m unittest discover -b -s tests
+      - name: 从会议官网更新初稿日期并检查外链
+        if: github.event_name != 'push'
+        run: python -B scripts/refresh.py
+      - name: 仅提交有变化的页面
+        if: github.event_name != 'push'
+        run: |
+          git add -- docs/index.html
+          if git diff --cached --quiet; then
+            echo "日期和截止状态没有变化"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: refresh PubPaper conference deadlines"
+          git push origin HEAD:main
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
